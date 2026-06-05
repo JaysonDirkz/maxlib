@@ -1,0 +1,133 @@
+{
+	"patcher" : 	{
+		"fileversion" : 1,
+		"appversion" : 		{
+			"major" : 8,
+			"minor" : 2,
+			"revision" : 1,
+			"architecture" : "x64",
+			"modernui" : 1
+		}
+,
+		"classnamespace" : "dsp.gen",
+		"rect" : [ 995.0, 85.0, 890.0, 920.0 ],
+		"bglocked" : 0,
+		"openinpresentation" : 0,
+		"default_fontsize" : 12.0,
+		"default_fontface" : 0,
+		"default_fontname" : "Arial",
+		"gridonopen" : 1,
+		"gridsize" : [ 15.0, 15.0 ],
+		"gridsnaponopen" : 1,
+		"objectsnaponopen" : 1,
+		"statusbarvisible" : 2,
+		"toolbarvisible" : 1,
+		"lefttoolbarpinned" : 0,
+		"toptoolbarpinned" : 0,
+		"righttoolbarpinned" : 0,
+		"bottomtoolbarpinned" : 0,
+		"toolbars_unpinned_last_save" : 0,
+		"tallnewobj" : 0,
+		"boxanimatetime" : 200,
+		"enablehscroll" : 1,
+		"enablevscroll" : 1,
+		"devicewidth" : 0.0,
+		"description" : "",
+		"digest" : "",
+		"tags" : "",
+		"style" : "",
+		"subpatcher_template" : "",
+		"assistshowspatchername" : 0,
+		"boxes" : [ 			{
+				"box" : 				{
+					"id" : "obj-2",
+					"maxclass" : "newobj",
+					"numinlets" : 1,
+					"numoutlets" : 0,
+					"patching_rect" : [ 796.0, 863.0, 71.0, 22.0 ],
+					"text" : "out 3 phase"
+				}
+
+			}
+, 			{
+				"box" : 				{
+					"id" : "obj-21",
+					"maxclass" : "newobj",
+					"numinlets" : 1,
+					"numoutlets" : 0,
+					"patching_rect" : [ 423.0, 863.0, 95.0, 22.0 ],
+					"text" : "out 2 audio right"
+				}
+
+			}
+, 			{
+				"box" : 				{
+					"code" : "Buffer sourceBuf(\"\");\r\n\r\nParam frequency(0);\r\n\r\nParam start(0);\r\nParam end(0);\r\n\r\nHistory trigger(1);\r\nHistory count(0);\r\n\r\nParam subchans(2);\r\n\r\nParam fadeTime(100);\r\nData fade(subchans);\r\nData fadeIncrement(subchans);\r\n\r\nData phase(subchans);\r\n\r\nData phaseIncrement(subchans);\r\nphaseIncrement.poke(frequency / SAMPLERATE, 0);\r\nphaseIncrement.poke(phaseIncrement.peek(0), 1);\r\n\r\nif ( trigger )\r\n{\r\n\ttrigger = 0;\r\n\t\r\n\tcount = counter(1, 0, subchans);\r\n\t\r\n\tphaseIncrement.poke((frequency >= 0 ? mstosamps(start) : mstosamps(end) - 1) - phase.peek(count), count);\r\n\t\r\n\tfor ( i = 0; i < subchans; i = i + 1 )\r\n\t{\r\n\t\tfadeIncrement.poke((i == count ? fadeTime : -fadeTime) / SAMPLERATE, count);\r\n\t}\r\n}\r\n\r\naudioOutLeft, audioOutRight = 0, 0;\r\n\r\nfor ( i = 0; i < subchans; i = i + 1 )\r\n{\r\n\tphase.poke(phase.peek(i) + phaseIncrement.peek(i), i);\r\n\t\r\n\t// nog steeds klik? misschien moet end 1 sample korter\r\n\twaveOutLeft, waveOutRight = wave(sourceBuf, phase.peek(i), start - 100, end + 100, channels = 2, boundmode = \"ignore\");\r\n\t\r\n\tfadeTemporary = fade.peek(i) + fadeIncrement.peek(i);\r\n\t\r\n\tif ( fadeTemporary >= 0 && fadeTemporary <= 1 ) fade.poke(fadeTemporary, i);\r\n\t\r\n\taudioOutLeft = audioOutLeft + waveOutLeft * fade.peek(i);\r\n\taudioOutRight = audioOutRight + waveOutRight * fade.peek(i);\r\n}\r\n\r\nout1 = audioOutLeft;\r\nout2 = audioOutRight;\r\nout3 = phase.peek(count);",
+					"fontface" : 0,
+					"fontname" : "<Monospaced>",
+					"fontsize" : 12.0,
+					"id" : "obj-5",
+					"maxclass" : "codebox",
+					"numinlets" : 1,
+					"numoutlets" : 3,
+					"outlettype" : [ "", "", "" ],
+					"patching_rect" : [ 50.0, 55.0, 917.0, 788.0 ]
+				}
+
+			}
+, 			{
+				"box" : 				{
+					"id" : "obj-1",
+					"maxclass" : "newobj",
+					"numinlets" : 0,
+					"numoutlets" : 1,
+					"outlettype" : [ "" ],
+					"patching_rect" : [ 50.0, 14.0, 28.0, 22.0 ],
+					"text" : "in 1"
+				}
+
+			}
+, 			{
+				"box" : 				{
+					"id" : "obj-4",
+					"maxclass" : "newobj",
+					"numinlets" : 1,
+					"numoutlets" : 0,
+					"patching_rect" : [ 50.0, 863.0, 87.0, 22.0 ],
+					"text" : "out 1 audio left"
+				}
+
+			}
+ ],
+		"lines" : [ 			{
+				"patchline" : 				{
+					"destination" : [ "obj-5", 0 ],
+					"source" : [ "obj-1", 0 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-2", 0 ],
+					"source" : [ "obj-5", 2 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-21", 0 ],
+					"source" : [ "obj-5", 1 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-4", 0 ],
+					"source" : [ "obj-5", 0 ]
+				}
+
+			}
+ ]
+	}
+
+}
